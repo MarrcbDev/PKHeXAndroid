@@ -65,7 +65,8 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private string _giftInfo = "Ningún evento cargado";
 
     // ---------- Banderas y medallas (BDSP) ----------
-    public ObservableCollection<string> FlagKinds { get; } = ["Evento", "Sistema", "Entrenador"];\n    [ObservableProperty] private int _flagId;
+    public ObservableCollection<string> FlagKinds { get; } = ["Evento", "Sistema", "Entrenador"];
+    [ObservableProperty] private int _flagId;
     [ObservableProperty] private string _flagKind = "Evento";
     [ObservableProperty] private bool _flagState;
     [ObservableProperty] private bool _badge1;
