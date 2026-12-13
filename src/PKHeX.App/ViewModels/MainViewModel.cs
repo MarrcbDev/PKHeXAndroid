@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PKHeX.App.Services;
@@ -91,6 +92,8 @@ public partial class MainViewModel : ObservableObject
         RefreshBox();
         LoadTrainer();
         LoadItems();
+        FlagNames.EnsureLoaded();
+        FlagNamesInfo = FlagNames.Info;
         return true;
     }
 
@@ -532,7 +535,11 @@ public partial class MainViewModel : ObservableObject
     private List<FlagService.Diff> _diffs = [];
 
     [ObservableProperty] private int _flagKind;
-    [ObservableProperty] private int _flagIndex;
+    [ObservableProperty] private string _flagQuery = "";
+    [ObservableProperty] private int _selectedMatch = -1;
+    [ObservableProperty] private string _flagNamesInfo = "";
+    public ObservableCollection<string> FlagMatches { get; } = [];
+    private List<FlagNames.Entry> _matchEntries = [];
     [ObservableProperty] private int _flagValue;
     [ObservableProperty] private string _flagResult = "";
     [ObservableProperty] private string _refInfo = "Sin save de referencia";
@@ -546,15 +553,82 @@ public partial class MainViewModel : ObservableObject
         return fw;
     }
 
+    partial void OnFlagQueryChanged(string value)
+    {
+        FlagMatches.Clear();
+        _matchEntries = [];
+        var q = value.Trim();
+        if (q.Length < 2 || char.IsDigit(q[0])) return;
+
+        FlagNames.EnsureLoaded();
+        FlagNamesInfo = FlagNames.Info;
+        if (FlagNames.Exact(q) is not null) return;
+
+        _matchEntries = FlagNames.Find(q, 8);
+        foreach (var e in _matchEntries)
+            FlagMatches.Add($"{e.Name}  ({FlagService.KindNames[e.Kind]} #{e.Index})");
+    }
+
+    partial void OnSelectedMatchChanged(int value)
+    {
+        if (value < 0 || value >= _matchEntries.Count) return;
+        var e = _matchEntries[value];
+        FlagKind = e.Kind;
+        FlagQuery = e.Name;
+    }
+
+    /// <summary>Acepta un número (decimal o 0x..) o un nombre de constante.</summary>
+    private bool ResolveFlag(out int index)
+    {
+        index = 0;
+        var q = FlagQuery.Trim();
+        if (q.Length == 0)
+        {
+            FlagResult = "Escribe un número o un nombre (p. ej. HAIHUEVENT_ID_D30).";
+            return false;
+        }
+        if (int.TryParse(q, out index)) return true;
+        if (q.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
+            && int.TryParse(q.AsSpan(2), NumberStyles.HexNumber, null, out index))
+            return true;
+
+        FlagNames.EnsureLoaded();
+        FlagNamesInfo = FlagNames.Info;
+        var e = FlagNames.Exact(q);
+        if (e is null)
+        {
+            var m = FlagNames.Find(q, 2);
+            if (m.Count == 1) e = m[0];
+        }
+        if (e is null)
+        {
+            FlagResult = FlagNames.Count == 0
+                ? "No hay nombres cargados: importa una lista (.txt/.csv) con 'NOMBRE número'."
+                : $"No encontré '{q}' (o hay varias coincidencias).";
+            return false;
+        }
+
+        FlagKind = e.Kind;
+        index = e.Index;
+        return true;
+    }
+
+    public void ImportFlagNames(string text, string fileName)
+    {
+        int n = FlagNames.Import(text, FlagKind);
+        FlagNamesInfo = FlagNames.Info;
+        FlagResult = $"{n} nombres importados desde {fileName}.";
+    }
+
     [RelayCommand]
     private void ReadFlag()
     {
         var fw = CurrentFlags();
-        if (fw is null) return;
-        if (FlagService.TryGet(fw, FlagKind, FlagIndex, out var v, out var err))
+        if (fw is null || !ResolveFlag(out var index)) return;
+        if (FlagService.TryGet(fw, FlagKind, index, out var v, out var err))
         {
             FlagValue = v;
-            FlagResult = $"{FlagService.KindNames[FlagKind]} #{FlagIndex} = {v}";
+            FlagResult = $"{FlagQuery.Trim()} → {FlagService.KindNames[FlagKind]} #{index} = {v}";
         }
         else FlagResult = err ?? "Error.\n" + FlagService.Describe(fw);
     }
@@ -563,10 +637,10 @@ public partial class MainViewModel : ObservableObject
     private void WriteFlag()
     {
         var fw = CurrentFlags();
-        if (fw is null) return;
+        if (fw is null || !ResolveFlag(out var index)) return;
         int value = FlagKind == 2 ? FlagValue : (FlagValue != 0 ? 1 : 0);
-        if (FlagService.TrySet(fw, FlagKind, FlagIndex, value, out var err))
-            FlagResult = $"{FlagService.KindNames[FlagKind]} #{FlagIndex} ← {value} (recuerda pulsar Guardar)";
+        if (FlagService.TrySet(fw, FlagKind, index, value, out var err))
+            FlagResult = $"{FlagQuery.Trim()} → {FlagService.KindNames[FlagKind]} #{index} ← {value} (recuerda pulsar Guardar)";
         else FlagResult = err ?? "Error.\n" + FlagService.Describe(fw);
     }
 

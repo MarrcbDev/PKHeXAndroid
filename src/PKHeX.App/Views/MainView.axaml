@@ -164,8 +164,10 @@
               <ComboBoxItem Content="Banderas de sistema" />
               <ComboBoxItem Content="Valores (work)" />
             </ComboBox>
-            <TextBlock Text="Número" FontSize="12" Opacity="0.7" />
-            <TextBox Text="{Binding FlagIndex}" />
+            <TextBlock Text="Número o nombre (ej. 30 o HAIHUEVENT_ID_D30)" FontSize="12" Opacity="0.7" />
+            <TextBox Text="{Binding FlagQuery}" Watermark="30  /  HAIHUEVENT_ID_D30" />
+            <ListBox ItemsSource="{Binding FlagMatches}" SelectedIndex="{Binding SelectedMatch, Mode=TwoWay}"
+                     MaxHeight="200" />
             <TextBlock Text="Valor (0/1 en banderas)" FontSize="12" Opacity="0.7" />
             <TextBox Text="{Binding FlagValue}" />
             <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
@@ -175,6 +177,9 @@
                       HorizontalContentAlignment="Center" Command="{Binding WriteFlagCommand}" />
             </Grid>
             <TextBlock Text="{Binding FlagResult}" TextWrapping="Wrap" FontWeight="Bold" />
+            <TextBlock Text="{Binding FlagNamesInfo}" TextWrapping="Wrap" FontSize="12" Opacity="0.7" />
+            <Button Content="Importar lista de nombres (.txt / .csv)" HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center" Click="OnImportNamesClick" />
 
             <Separator Margin="0,10" />
             <TextBlock Text="Comparar con un save de referencia (por ejemplo, tu copia original con la bandera de la Liga)"

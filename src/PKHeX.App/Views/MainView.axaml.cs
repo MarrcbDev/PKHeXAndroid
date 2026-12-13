@@ -66,6 +66,21 @@ public partial class MainView : UserControl
         }
     }
 
+    private async void OnImportNamesClick(object? sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var file = await PickAsync("Selecciona la lista de nombres de banderas");
+            if (file is null) return;
+            var text = System.Text.Encoding.UTF8.GetString(await ReadAllAsync(file));
+            _vm.ImportFlagNames(text, file.Name);
+        }
+        catch (Exception ex)
+        {
+            _vm.FlagResult = $"Error al importar: {ex.Message}";
+        }
+    }
+
     private async void OnLoadRefClick(object? sender, RoutedEventArgs e)
     {
         try
