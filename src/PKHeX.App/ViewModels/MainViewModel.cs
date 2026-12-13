@@ -18,8 +18,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Carga un save desde bytes (leídos vía SAF).</summary>
     public bool LoadSave(byte[] data, string? fileName)
     {
-        var sav = SaveUtil.GetVariantSAV(data, fileName);
-        if (sav is null)
+        if (!SaveUtil.TryGetSaveFile(data, out var sav, fileName))
         {
             Info = "Formato de save no reconocido (¿está cifrado con claves de consola?).";
             return false;
