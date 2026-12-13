@@ -64,20 +64,6 @@ public partial class MainViewModel : ObservableObject
     // ---------- Eventos ----------
     [ObservableProperty] private string _giftInfo = "Ningún evento cargado";
 
-    // ---------- Banderas y medallas (BDSP) ----------
-    public ObservableCollection<string> FlagKinds { get; } = ["Evento", "Sistema", "Entrenador"];
-    [ObservableProperty] private int _flagId;
-    [ObservableProperty] private string _flagKind = "Evento";
-    [ObservableProperty] private bool _flagState;
-    [ObservableProperty] private bool _badge1;
-    [ObservableProperty] private bool _badge2;
-    [ObservableProperty] private bool _badge3;
-    [ObservableProperty] private bool _badge4;
-    [ObservableProperty] private bool _badge5;
-    [ObservableProperty] private bool _badge6;
-    [ObservableProperty] private bool _badge7;
-    [ObservableProperty] private bool _badge8;
-
     // ---------- Entrenador ----------
     [ObservableProperty] private string _otName = "";
     [ObservableProperty] private int _money;
@@ -536,5 +522,115 @@ public partial class MainViewModel : ObservableObject
             return;
         }
         Status = GiftInjector.TryInject(_sav, _gift);
+    }
+
+    // =====================================================================
+    // Banderas (event flags / system flags / work)
+    // =====================================================================
+
+    private SaveFile? _ref;
+    private List<FlagService.Diff> _diffs = [];
+
+    [ObservableProperty] private int _flagKind;
+    [ObservableProperty] private int _flagIndex;
+    [ObservableProperty] private int _flagValue;
+    [ObservableProperty] private string _flagResult = "";
+    [ObservableProperty] private string _refInfo = "Sin save de referencia";
+    public ObservableCollection<string> DiffRows { get; } = [];
+
+    private object? CurrentFlags()
+    {
+        if (_sav is null) { FlagResult = "Abre un save primero."; return null; }
+        var fw = FlagService.Find(_sav);
+        if (fw is null) FlagResult = $"Este juego ({_sav.GetType().Name}) no expone FlagWork.";
+        return fw;
+    }
+
+    [RelayCommand]
+    private void ReadFlag()
+    {
+        var fw = CurrentFlags();
+        if (fw is null) return;
+        if (FlagService.TryGet(fw, FlagKind, FlagIndex, out var v, out var err))
+        {
+            FlagValue = v;
+            FlagResult = $"{FlagService.KindNames[FlagKind]} #{FlagIndex} = {v}";
+        }
+        else FlagResult = err ?? "Error.\n" + FlagService.Describe(fw);
+    }
+
+    [RelayCommand]
+    private void WriteFlag()
+    {
+        var fw = CurrentFlags();
+        if (fw is null) return;
+        int value = FlagKind == 2 ? FlagValue : (FlagValue != 0 ? 1 : 0);
+        if (FlagService.TrySet(fw, FlagKind, FlagIndex, value, out var err))
+            FlagResult = $"{FlagService.KindNames[FlagKind]} #{FlagIndex} ← {value} (recuerda pulsar Guardar)";
+        else FlagResult = err ?? "Error.\n" + FlagService.Describe(fw);
+    }
+
+    public void LoadReference(byte[] data, string? fileName)
+    {
+        if (_sav is null) { RefInfo = "Abre primero tu save."; return; }
+        if (!SaveUtil.TryGetSaveFile(data, out var other, fileName))
+        {
+            RefInfo = "Save de referencia no reconocido.";
+            return;
+        }
+        if (other.GetType() != _sav.GetType())
+        {
+            RefInfo = $"La referencia es de otro juego ({other.GetType().Name}).";
+            return;
+        }
+        _ref = other;
+        ScanDiff();
+    }
+
+    private void ScanDiff()
+    {
+        DiffRows.Clear();
+        _diffs = [];
+        if (_sav is null || _ref is null) return;
+        var cur = FlagService.Find(_sav);
+        var old = FlagService.Find(_ref);
+        if (cur is null || old is null)
+        {
+            RefInfo = "Este juego no expone FlagWork.";
+            return;
+        }
+
+        _diffs = FlagService.Compare(cur, old);
+        RefInfo = $"Referencia cargada: {_diffs.Count} diferencias.";
+        foreach (var d in _diffs.Take(400))
+            DiffRows.Add($"{FlagService.KindNames[d.Kind]} #{d.Index}: referencia={d.Reference} · actual={d.Current}");
+        if (_diffs.Count > 400)
+            DiffRows.Add($"... y {_diffs.Count - 400} más");
+    }
+
+    [RelayCommand]
+    private void RecoverFlags()
+    {
+        if (_sav is null || _ref is null) { Status = "Carga un save de referencia primero."; return; }
+        var cur = FlagService.Find(_sav);
+        if (cur is null) return;
+        int n = 0;
+        foreach (var d in _diffs.Where(d => d.Kind < 2 && d.Reference == 1 && d.Current == 0))
+            if (FlagService.TrySet(cur, d.Kind, d.Index, 1, out _)) n++;
+        Status = $"{n} banderas activas en la referencia fueron recuperadas (recuerda pulsar Guardar).";
+        ScanDiff();
+    }
+
+    [RelayCommand]
+    private void CopyAllFromReference()
+    {
+        if (_sav is null || _ref is null) { Status = "Carga un save de referencia primero."; return; }
+        var cur = FlagService.Find(_sav);
+        if (cur is null) return;
+        int n = 0;
+        foreach (var d in _diffs)
+            if (FlagService.TrySet(cur, d.Kind, d.Index, d.Reference, out _)) n++;
+        Status = $"{n} valores copiados desde la referencia (recuerda pulsar Guardar).";
+        ScanDiff();
     }
 }

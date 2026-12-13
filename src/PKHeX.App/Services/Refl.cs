@@ -3,24 +3,29 @@ using System.Reflection;
 namespace PKHeX.App.Services;
 
 /// <summary>
-/// Acceso tolerante a miembros de PKHeX.Core cuyo tipo exacto cambia entre versiones.
-/// Evita Type.GetProperty(name), que puede lanzar AmbiguousMatchException cuando
-/// existen miembros ocultos/redeclarados en la jerarquía.
+/// Acceso por reflexión a miembros de PKHeX.Core cuyo tipo exacto cambia entre versiones
+/// (ushort vs enum, campo vs propiedad, struct vs clase, miembros "new" que ocultan a la base...).
 /// </summary>
 public static class Refl
 {
-    private const BindingFlags F = BindingFlags.Public | BindingFlags.Instance;
+    private const BindingFlags F = BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly;
 
-    private static PropertyInfo? FindProperty(Type type, string name)
+    private static PropertyInfo? FindProp(Type type, string name)
     {
-        // Preferir la propiedad declarada en el tipo más derivado.
-        for (var current = type; current is not null; current = current.BaseType)
+        for (var t = type; t is not null; t = t.BaseType)
         {
-            var matches = current.GetProperties(F | BindingFlags.DeclaredOnly)
-                .Where(p => p.Name == name && p.GetIndexParameters().Length == 0)
-                .ToArray();
-            if (matches.Length > 0)
-                return matches.FirstOrDefault(p => p.GetMethod is not null) ?? matches[0];
+            var p = t.GetProperties(F).FirstOrDefault(x => x.Name == name && x.GetIndexParameters().Length == 0);
+            if (p is not null) return p;
+        }
+        return null;
+    }
+
+    private static FieldInfo? FindField(Type type, string name)
+    {
+        for (var t = type; t is not null; t = t.BaseType)
+        {
+            var f = t.GetFields(F).FirstOrDefault(x => x.Name == name);
+            if (f is not null) return f;
         }
         return null;
     }
@@ -28,9 +33,9 @@ public static class Refl
     public static object? GetObj(object o, string name)
     {
         var t = o.GetType();
-        var p = FindProperty(t, name);
-        if (p?.GetMethod is not null) return p.GetValue(o);
-        return t.GetField(name, F)?.GetValue(o);
+        var p = FindProp(t, name);
+        if (p is not null && p.CanRead) return p.GetValue(o);
+        return FindField(t, name)?.GetValue(o);
     }
 
     public static int GetInt(object o, string name, int def = 0)
@@ -44,13 +49,13 @@ public static class Refl
     public static bool SetInt(object o, string name, int value)
     {
         var t = o.GetType();
-        var p = FindProperty(t, name);
+        var p = FindProp(t, name);
         if (p is { CanWrite: true })
         {
             p.SetValue(o, Conv(p.PropertyType, value));
             return true;
         }
-        var f = t.GetField(name, F);
+        var f = FindField(t, name);
         if (f is not null)
         {
             f.SetValue(o, Conv(f.FieldType, value));
@@ -59,19 +64,12 @@ public static class Refl
         return false;
     }
 
-    public static object? Invoke(object target, string methodName, params object[] args)
+    public static object Conv(Type t, object v)
     {
-        var methods = target.GetType().GetMethods(F)
-            .Where(m => m.Name == methodName && m.GetParameters().Length == args.Length)
-            .ToArray();
-        foreach (var method in methods)
-        {
-            try { return method.Invoke(target, args); }
-            catch (ArgumentException) { }
-        }
-        throw new MissingMethodException(target.GetType().FullName, methodName);
+        if (t == typeof(bool)) return Convert.ToBoolean(v);
+        if (t.IsEnum) return Enum.ToObject(t, Convert.ToInt32(v));
+        return Convert.ChangeType(v, t);
     }
 
-    private static object Conv(Type t, int v)
-        => t.IsEnum ? Enum.ToObject(t, v) : Convert.ChangeType(v, t);
+    private static object Conv(Type t, int v) => Conv(t, (object)v);
 }

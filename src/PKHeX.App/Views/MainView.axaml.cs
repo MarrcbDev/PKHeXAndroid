@@ -66,6 +66,20 @@ public partial class MainView : UserControl
         }
     }
 
+    private async void OnLoadRefClick(object? sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var file = await PickAsync("Selecciona el save de referencia");
+            if (file is null) return;
+            _vm.LoadReference(await ReadAllAsync(file), file.Name);
+        }
+        catch (Exception ex)
+        {
+            _vm.RefInfo = $"Error al abrir: {ex.Message}";
+        }
+    }
+
     private async void OnSaveClick(object? sender, RoutedEventArgs e)
     {
         var bytes = _vm.ExportSave();

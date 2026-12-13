@@ -155,35 +155,38 @@
       </TabItem>
 
       <!-- ===== BANDERAS ===== -->
-      <TabItem Header="Banderas">
+      <TabItem Header="Flags">
         <ScrollViewer>
-          <StackPanel Spacing="8" Margin="0,8,0,12">
-            <TextBlock Text="Editor de banderas BDSP" FontWeight="Bold" />
-            <TextBlock Text="Permite consultar, activar y desactivar banderas de evento, sistema y victorias de entrenadores." TextWrapping="Wrap" />
-            <TextBlock Text="Tipo de bandera" FontSize="12" Opacity="0.7" />
-            <ComboBox ItemsSource="{Binding FlagKinds}" SelectedItem="{Binding FlagKind}" />
-            <TextBlock Text="ID de bandera" FontSize="12" Opacity="0.7" />
-            <TextBox Text="{Binding FlagId}" />
-            <Button Content="Consultar estado" Command="{Binding ReadFlagCommand}" HorizontalAlignment="Stretch" />
-            <TextBlock Text="{Binding FlagState}" FontWeight="Bold" />
+          <StackPanel Spacing="4" Margin="0,8,0,16">
+            <TextBlock Text="Tipo" FontSize="12" Opacity="0.7" />
+            <ComboBox HorizontalAlignment="Stretch" SelectedIndex="{Binding FlagKind, Mode=TwoWay}">
+              <ComboBoxItem Content="Banderas de evento" />
+              <ComboBoxItem Content="Banderas de sistema" />
+              <ComboBoxItem Content="Valores (work)" />
+            </ComboBox>
+            <TextBlock Text="Número" FontSize="12" Opacity="0.7" />
+            <TextBox Text="{Binding FlagIndex}" />
+            <TextBlock Text="Valor (0/1 en banderas)" FontSize="12" Opacity="0.7" />
+            <TextBox Text="{Binding FlagValue}" />
             <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
-              <Button Grid.Column="0" Content="Activar" Command="{Binding EnableFlagCommand}" />
-              <Button Grid.Column="1" Content="Desactivar" Command="{Binding DisableFlagCommand}" />
+              <Button Grid.Column="0" Content="Leer" HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Center" Command="{Binding ReadFlagCommand}" />
+              <Button Grid.Column="1" Content="Escribir" HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Center" Command="{Binding WriteFlagCommand}" />
             </Grid>
-            <TextBlock Text="Medallas de gimnasio" FontWeight="Bold" Margin="0,12,0,0" />
-            <TextBlock Text="Estas ocho banderas corresponden a las medallas de BDSP." TextWrapping="Wrap" />
-            <UniformGrid Columns="2">
-              <CheckBox Content="Medalla Roca" IsChecked="{Binding Badge1}" />
-              <CheckBox Content="Medalla Bosque" IsChecked="{Binding Badge2}" />
-              <CheckBox Content="Medalla Adoquín" IsChecked="{Binding Badge3}" />
-              <CheckBox Content="Medalla Pantano" IsChecked="{Binding Badge4}" />
-              <CheckBox Content="Medalla Reliquia" IsChecked="{Binding Badge5}" />
-              <CheckBox Content="Medalla Mina" IsChecked="{Binding Badge6}" />
-              <CheckBox Content="Medalla Carámbano" IsChecked="{Binding Badge7}" />
-              <CheckBox Content="Medalla Faro" IsChecked="{Binding Badge8}" />
-            </UniformGrid>
-            <Button Content="Aplicar medallas" Command="{Binding ApplyBadgesCommand}" HorizontalAlignment="Stretch" />
-            <TextBlock Text="Haz una copia de seguridad antes de cambiar banderas. Algunas combinaciones pueden alterar el progreso o bloquear eventos." TextWrapping="Wrap" Foreground="Orange" />
+            <TextBlock Text="{Binding FlagResult}" TextWrapping="Wrap" FontWeight="Bold" />
+
+            <Separator Margin="0,10" />
+            <TextBlock Text="Comparar con un save de referencia (por ejemplo, tu copia original con la bandera de la Liga)"
+                       TextWrapping="Wrap" />
+            <Button Content="Cargar save de referencia" HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center" Click="OnLoadRefClick" />
+            <TextBlock Text="{Binding RefInfo}" TextWrapping="Wrap" />
+            <Button Content="Recuperar banderas perdidas" HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center" Command="{Binding RecoverFlagsCommand}" />
+            <Button Content="Copiar TODO desde la referencia" HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center" Command="{Binding CopyAllFromReferenceCommand}" />
+            <ListBox ItemsSource="{Binding DiffRows}" MaxHeight="320" />
           </StackPanel>
         </ScrollViewer>
       </TabItem>
