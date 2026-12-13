@@ -65,7 +65,7 @@ public static class FlagNames
                 foreach (var line in text.Split('\n'))
                 {
                     var e = ParseLine(line, kind);
-                    if (e is not null) Builtin.Add(e);
+                    if (e is not null && !Builtin.Contains(e)) Builtin.Add(e);
                 }
                 if (Builtin.Count > before) files++;
             }
@@ -183,6 +183,7 @@ public static class FlagNames
         q = q.Trim();
         if (q.Length == 0) return [];
         return All.Where(e => e.Name.Contains(q, StringComparison.OrdinalIgnoreCase))
+            .DistinctBy(e => (e.Kind, e.Index, e.Name.ToUpperInvariant()))
             .OrderByDescending(e => e.Name.StartsWith(q, StringComparison.OrdinalIgnoreCase))
             .ThenBy(e => e.Name.Length)
             .Take(max)

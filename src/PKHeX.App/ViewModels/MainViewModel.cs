@@ -553,8 +553,11 @@ public partial class MainViewModel : ObservableObject
         return fw;
     }
 
+    private bool _pickingMatch;
+
     partial void OnFlagQueryChanged(string value)
     {
+        if (_pickingMatch) return;
         FlagMatches.Clear();
         _matchEntries = [];
         var q = value.Trim();
@@ -571,10 +574,20 @@ public partial class MainViewModel : ObservableObject
 
     partial void OnSelectedMatchChanged(int value)
     {
-        if (value < 0 || value >= _matchEntries.Count) return;
+        if (_pickingMatch || value < 0 || value >= _matchEntries.Count) return;
         var e = _matchEntries[value];
+        _pickingMatch = true;
         FlagKind = e.Kind;
         FlagQuery = e.Name;
+        // No tocar la colección mientras el ListBox aún procesa el clic:
+        // se limpia después, en el siguiente ciclo del dispatcher.
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            SelectedMatch = -1;
+            FlagMatches.Clear();
+            _matchEntries = [];
+            _pickingMatch = false;
+        });
     }
 
     /// <summary>Acepta un número (decimal o 0x..) o un nombre de constante.</summary>
