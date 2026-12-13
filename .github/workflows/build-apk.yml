@@ -33,10 +33,15 @@ jobs:
       - name: Publicar APK
         run: dotnet publish src/PKHeX.App.Android -c Release -f net10.0-android -p:AndroidPackageFormat=apk
 
+      - name: Dejar un solo APK firmado
+        run: |
+          mkdir -p out
+          APK=$(find src/PKHeX.App.Android/bin/Release -name "*-Signed.apk" | head -n 1)
+          echo "Usando: $APK"
+          cp "$APK" out/PKHeX-Android.apk
+
       - uses: actions/upload-artifact@v4
         with:
           name: PKHeX-Android-apk
-          path: |
-            src/PKHeX.App.Android/bin/Release/**/*-Signed.apk
-            src/PKHeX.App.Android/bin/Release/**/publish/*.apk
+          path: out/PKHeX-Android.apk
           if-no-files-found: error
