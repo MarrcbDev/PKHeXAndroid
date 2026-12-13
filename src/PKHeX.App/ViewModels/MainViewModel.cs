@@ -13,6 +13,7 @@ public partial class MainViewModel : ObservableObject
     private PKM? _editing;
     private int _editingSlot;
     private MysteryGift? _gift;
+    private object? _bag;
 
     public string FileName { get; private set; } = "save.sav";
 
@@ -292,7 +293,8 @@ public partial class MainViewModel : ObservableObject
         try
         {
             int n = 0;
-            foreach (var p in _sav.Inventory)
+            _bag = _sav.Inventory;
+            foreach (var p in BagAccess.Pouches(_bag))
             {
                 n++;
                 PouchNames.Add(Refl.GetObj(p, "Type")?.ToString() ?? $"Bolsa {n}");
@@ -306,16 +308,24 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
+    private bool Commit()
+    {
+        var error = BagAccess.Commit(_bag!, _sav!);
+        if (error is null) return true;
+        Status = error;
+        return false;
+    }
+
     partial void OnSelectedPouchChanged(int value) => RefreshItems();
     partial void OnItemIdChanged(int value) => ItemLabel = value == 0 ? "" : NameLists.Item(value);
 
     private void RefreshItems()
     {
         ItemRows.Clear();
-        if (_sav is null || SelectedPouch < 0) return;
+        if (_sav is null || _bag is null || SelectedPouch < 0) return;
         try
         {
-            var p = _sav.Inventory.ElementAt(SelectedPouch);
+            var p = BagAccess.Pouches(_bag!).ElementAt(SelectedPouch);
             if (Refl.GetObj(p, "Items") is not Array items) return;
             for (int i = 0; i < items.Length; i++)
             {
@@ -336,11 +346,10 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void SetItem()
     {
-        if (_sav is null || SelectedPouch < 0) return;
+        if (_sav is null || _bag is null || SelectedPouch < 0) return;
         try
         {
-            var pouches = _sav.Inventory;
-            var p = pouches.ElementAt(SelectedPouch);
+            var p = BagAccess.Pouches(_bag!).ElementAt(SelectedPouch);
             if (Refl.GetObj(p, "Items") is not Array items) return;
 
             int target = -1, empty = -1;
@@ -364,7 +373,7 @@ public partial class MainViewModel : ObservableObject
             Refl.SetInt(slot, "Index", ItemId);
             Refl.SetInt(slot, "Count", Math.Max(1, ItemCount));
             items.SetValue(slot, target);
-            _sav.Inventory = pouches;
+            if (!Commit()) return;
 
             RefreshItems();
             Status = $"{NameLists.Item(ItemId)} ×{ItemCount} añadido.";
@@ -378,11 +387,10 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void FillPouch()
     {
-        if (_sav is null || SelectedPouch < 0) return;
+        if (_sav is null || _bag is null || SelectedPouch < 0) return;
         try
         {
-            var pouches = _sav.Inventory;
-            var p = pouches.ElementAt(SelectedPouch);
+            var p = BagAccess.Pouches(_bag!).ElementAt(SelectedPouch);
             if (Refl.GetObj(p, "Items") is not Array items) return;
             var legal = Refl.GetObj(p, "LegalItems") as IEnumerable;
             if (legal is null)
@@ -405,7 +413,7 @@ public partial class MainViewModel : ObservableObject
                 items.SetValue(slot, n);
                 n++;
             }
-            _sav.Inventory = pouches;
+            if (!Commit()) return;
             RefreshItems();
             Status = $"Bolsa llenada con {n} objetos.";
         }
@@ -418,11 +426,10 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void ClearPouch()
     {
-        if (_sav is null || SelectedPouch < 0) return;
+        if (_sav is null || _bag is null || SelectedPouch < 0) return;
         try
         {
-            var pouches = _sav.Inventory;
-            var p = pouches.ElementAt(SelectedPouch);
+            var p = BagAccess.Pouches(_bag!).ElementAt(SelectedPouch);
             if (Refl.GetObj(p, "Items") is not Array items) return;
             for (int i = 0; i < items.Length; i++)
             {
@@ -432,7 +439,7 @@ public partial class MainViewModel : ObservableObject
                 Refl.SetInt(slot, "Count", 0);
                 items.SetValue(slot, i);
             }
-            _sav.Inventory = pouches;
+            if (!Commit()) return;
             RefreshItems();
             Status = "Bolsa vaciada.";
         }
