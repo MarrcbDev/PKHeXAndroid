@@ -21,7 +21,7 @@ public class MainActivity : AvaloniaMainActivity<App>
     private const string Tag = "PKHeX";
 
     private static string CrashFile
-        => Path.Combine(Application.Context.FilesDir!.AbsolutePath, "crash.txt");
+        => System.IO.Path.Combine(global::Android.App.Application.Context.FilesDir!.AbsolutePath, "crash.txt");
 
     protected override void OnCreate(Bundle? savedInstanceState)
     {
