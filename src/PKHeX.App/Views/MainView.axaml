@@ -154,6 +154,40 @@
         </StackPanel>
       </TabItem>
 
+      <!-- ===== BANDERAS ===== -->
+      <TabItem Header="Banderas">
+        <ScrollViewer>
+          <StackPanel Spacing="8" Margin="0,8,0,12">
+            <TextBlock Text="Editor de banderas BDSP" FontWeight="Bold" />
+            <TextBlock Text="Permite consultar, activar y desactivar banderas de evento, sistema y victorias de entrenadores." TextWrapping="Wrap" />
+            <TextBlock Text="Tipo de bandera" FontSize="12" Opacity="0.7" />
+            <ComboBox ItemsSource="{Binding FlagKinds}" SelectedItem="{Binding FlagKind}" />
+            <TextBlock Text="ID de bandera" FontSize="12" Opacity="0.7" />
+            <TextBox Text="{Binding FlagId}" />
+            <Button Content="Consultar estado" Command="{Binding ReadFlagCommand}" HorizontalAlignment="Stretch" />
+            <TextBlock Text="{Binding FlagState}" FontWeight="Bold" />
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+              <Button Grid.Column="0" Content="Activar" Command="{Binding EnableFlagCommand}" />
+              <Button Grid.Column="1" Content="Desactivar" Command="{Binding DisableFlagCommand}" />
+            </Grid>
+            <TextBlock Text="Medallas de gimnasio" FontWeight="Bold" Margin="0,12,0,0" />
+            <TextBlock Text="Estas ocho banderas corresponden a las medallas de BDSP." TextWrapping="Wrap" />
+            <UniformGrid Columns="2">
+              <CheckBox Content="Medalla Roca" IsChecked="{Binding Badge1}" />
+              <CheckBox Content="Medalla Bosque" IsChecked="{Binding Badge2}" />
+              <CheckBox Content="Medalla Adoquín" IsChecked="{Binding Badge3}" />
+              <CheckBox Content="Medalla Pantano" IsChecked="{Binding Badge4}" />
+              <CheckBox Content="Medalla Reliquia" IsChecked="{Binding Badge5}" />
+              <CheckBox Content="Medalla Mina" IsChecked="{Binding Badge6}" />
+              <CheckBox Content="Medalla Carámbano" IsChecked="{Binding Badge7}" />
+              <CheckBox Content="Medalla Faro" IsChecked="{Binding Badge8}" />
+            </UniformGrid>
+            <Button Content="Aplicar medallas" Command="{Binding ApplyBadgesCommand}" HorizontalAlignment="Stretch" />
+            <TextBlock Text="Haz una copia de seguridad antes de cambiar banderas. Algunas combinaciones pueden alterar el progreso o bloquear eventos." TextWrapping="Wrap" Foreground="Orange" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
       <!-- ===== ENTRENADOR ===== -->
       <TabItem Header="Yo">
         <StackPanel Spacing="4" Margin="0,8,0,0">
