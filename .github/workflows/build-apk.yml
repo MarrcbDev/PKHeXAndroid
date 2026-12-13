@@ -1,0 +1,40 @@
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Clonar PKHeX
+        run: |
+          if [ ! -d external/PKHeX ]; then
+            git clone --depth 1 https://github.com/kwsch/PKHeX external/PKHeX
+          fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Workload Android
+        run: dotnet workload install android
+
+      - name: Publicar APK
+        run: dotnet publish src/PKHeX.App.Android -c Release -f net10.0-android -p:AndroidPackageFormat=apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PKHeX-Android-apk
+          path: |
+            src/PKHeX.App.Android/bin/Release/**/*-Signed.apk
+            src/PKHeX.App.Android/bin/Release/**/publish/*.apk
+          if-no-files-found: error

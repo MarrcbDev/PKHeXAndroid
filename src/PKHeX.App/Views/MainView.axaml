@@ -1,0 +1,18 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PKHeX.App.ViewModels"
+             x:Class="PKHeX.App.Views.MainView"
+             x:DataType="vm:MainViewModel">
+  <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="12" RowSpacing="8">
+    <Button Grid.Row="0" Content="Abrir save" HorizontalAlignment="Stretch"
+            HorizontalContentAlignment="Center" Click="OnOpenClick" />
+    <TextBlock Grid.Row="1" Text="{Binding Info}" TextWrapping="Wrap" />
+    <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto">
+      <Button Grid.Column="0" Content="◀" Command="{Binding PrevBoxCommand}" />
+      <TextBlock Grid.Column="1" Text="{Binding BoxTitle}" HorizontalAlignment="Center"
+                 VerticalAlignment="Center" />
+      <Button Grid.Column="2" Content="▶" Command="{Binding NextBoxCommand}" />
+    </Grid>
+    <ListBox Grid.Row="3" ItemsSource="{Binding Slots}" />
+  </Grid>
+</UserControl>
