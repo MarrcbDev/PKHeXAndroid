@@ -3,16 +3,169 @@
              xmlns:vm="using:PKHeX.App.ViewModels"
              x:Class="PKHeX.App.Views.MainView"
              x:DataType="vm:MainViewModel">
-  <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="12" RowSpacing="8">
-    <Button Grid.Row="0" Content="Abrir save" HorizontalAlignment="Stretch"
-            HorizontalContentAlignment="Center" Click="OnOpenClick" />
-    <TextBlock Grid.Row="1" Text="{Binding Info}" TextWrapping="Wrap" />
-    <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto">
-      <Button Grid.Column="0" Content="◀" Command="{Binding PrevBoxCommand}" />
-      <TextBlock Grid.Column="1" Text="{Binding BoxTitle}" HorizontalAlignment="Center"
-                 VerticalAlignment="Center" />
-      <Button Grid.Column="2" Content="▶" Command="{Binding NextBoxCommand}" />
+  <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="8" RowSpacing="6">
+
+    <Grid Grid.Row="0" ColumnDefinitions="*,*" ColumnSpacing="6">
+      <Button Grid.Column="0" Content="Abrir save" HorizontalAlignment="Stretch"
+              HorizontalContentAlignment="Center" Click="OnOpenClick" />
+      <Button Grid.Column="1" Content="Guardar" HorizontalAlignment="Stretch"
+              HorizontalContentAlignment="Center" Click="OnSaveClick"
+              IsEnabled="{Binding CanEdit}" />
     </Grid>
-    <ListBox Grid.Row="3" ItemsSource="{Binding Slots}" />
+    <TextBlock Grid.Row="1" Text="{Binding Info}" TextWrapping="Wrap" />
+    <TextBlock Grid.Row="2" Text="{Binding Status}" TextWrapping="Wrap" Foreground="Orange" />
+
+    <TabControl Grid.Row="3" TabStripPlacement="Bottom">
+
+      <!-- ===== CAJAS ===== -->
+      <TabItem Header="Cajas">
+        <Grid>
+          <Grid RowDefinitions="Auto,*" IsVisible="{Binding !EditorOpen}">
+            <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
+              <Button Grid.Column="0" Content="◀" Command="{Binding PrevBoxCommand}" />
+              <TextBlock Grid.Column="1" Text="{Binding BoxTitle}" HorizontalAlignment="Center"
+                         VerticalAlignment="Center" />
+              <Button Grid.Column="2" Content="▶" Command="{Binding NextBoxCommand}" />
+            </Grid>
+            <ListBox Grid.Row="1" ItemsSource="{Binding Slots}"
+                     SelectedIndex="{Binding SelectedSlot, Mode=TwoWay}" />
+          </Grid>
+
+          <ScrollViewer IsVisible="{Binding EditorOpen}">
+            <StackPanel Spacing="4" Margin="0,0,0,16">
+          <TextBlock Text="Especie (ID)" FontSize="12" Opacity="0.7" />
+          <TextBox Text="{Binding SpeciesId}" />
+          <TextBlock Text="{Binding SpeciesLabel}" FontWeight="Bold" />
+          <TextBlock Text="Apodo" FontSize="12" Opacity="0.7" />
+          <TextBox Text="{Binding Nickname}" />
+          <TextBlock Text="Nivel" FontSize="12" Opacity="0.7" />
+          <TextBox Text="{Binding Level}" />
+          <TextBlock Text="Objeto equipado (ID)" FontSize="12" Opacity="0.7" />
+          <TextBox Text="{Binding HeldItem}" />
+          <TextBlock Text="{Binding HeldItemLabel}" FontWeight="Bold" />
+          <TextBlock Text="Movimiento 1 (ID)" FontSize="12" Opacity="0.7" />
+          <TextBox Text="{Binding Move1}" />
+          <TextBlock Text="Movimiento 2 (ID)" FontSize="12" Opacity="0.7" />
+          <TextBox Text="{Binding Move2}" />
+          <TextBlock Text="Movimiento 3 (ID)" FontSize="12" Opacity="0.7" />
+          <TextBox Text="{Binding Move3}" />
+          <TextBlock Text="Movimiento 4 (ID)" FontSize="12" Opacity="0.7" />
+          <TextBox Text="{Binding Move4}" />
+          <TextBlock Text="{Binding MovesLabel}" TextWrapping="Wrap" FontWeight="Bold" />
+          <TextBlock Text="IVs (0-31)" FontWeight="Bold" Margin="0,8,0,0" />
+          <UniformGrid Columns="3">
+            <StackPanel Margin="2">
+              <TextBlock Text="HP" FontSize="12" Opacity="0.7" />
+              <TextBox Text="{Binding IvHp}" />
+            </StackPanel>
+            <StackPanel Margin="2">
+              <TextBlock Text="Atk" FontSize="12" Opacity="0.7" />
+              <TextBox Text="{Binding IvAtk}" />
+            </StackPanel>
+            <StackPanel Margin="2">
+              <TextBlock Text="Def" FontSize="12" Opacity="0.7" />
+              <TextBox Text="{Binding IvDef}" />
+            </StackPanel>
+            <StackPanel Margin="2">
+              <TextBlock Text="SpA" FontSize="12" Opacity="0.7" />
+              <TextBox Text="{Binding IvSpa}" />
+            </StackPanel>
+            <StackPanel Margin="2">
+              <TextBlock Text="SpD" FontSize="12" Opacity="0.7" />
+              <TextBox Text="{Binding IvSpd}" />
+            </StackPanel>
+            <StackPanel Margin="2">
+              <TextBlock Text="Vel" FontSize="12" Opacity="0.7" />
+              <TextBox Text="{Binding IvSpe}" />
+            </StackPanel>
+          </UniformGrid>
+          <TextBlock Text="EVs (0-252)" FontWeight="Bold" Margin="0,8,0,0" />
+          <UniformGrid Columns="3">
+            <StackPanel Margin="2">
+              <TextBlock Text="HP" FontSize="12" Opacity="0.7" />
+              <TextBox Text="{Binding EvHp}" />
+            </StackPanel>
+            <StackPanel Margin="2">
+              <TextBlock Text="Atk" FontSize="12" Opacity="0.7" />
+              <TextBox Text="{Binding EvAtk}" />
+            </StackPanel>
+            <StackPanel Margin="2">
+              <TextBlock Text="Def" FontSize="12" Opacity="0.7" />
+              <TextBox Text="{Binding EvDef}" />
+            </StackPanel>
+            <StackPanel Margin="2">
+              <TextBlock Text="SpA" FontSize="12" Opacity="0.7" />
+              <TextBox Text="{Binding EvSpa}" />
+            </StackPanel>
+            <StackPanel Margin="2">
+              <TextBlock Text="SpD" FontSize="12" Opacity="0.7" />
+              <TextBox Text="{Binding EvSpd}" />
+            </StackPanel>
+            <StackPanel Margin="2">
+              <TextBlock Text="Vel" FontSize="12" Opacity="0.7" />
+              <TextBox Text="{Binding EvSpe}" />
+            </StackPanel>
+          </UniformGrid>
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="6" Margin="0,8,0,0">
+                <Button Grid.Column="0" Content="Aplicar" HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center" Command="{Binding ApplyEditorCommand}" />
+                <Button Grid.Column="1" Content="Cancelar" HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center" Command="{Binding CancelEditorCommand}" />
+              </Grid>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </TabItem>
+
+      <!-- ===== OBJETOS ===== -->
+      <TabItem Header="Objetos">
+        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="6">
+          <ComboBox Grid.Row="0" HorizontalAlignment="Stretch" ItemsSource="{Binding PouchNames}"
+                    SelectedIndex="{Binding SelectedPouch, Mode=TwoWay}" />
+          <ListBox Grid.Row="1" ItemsSource="{Binding ItemRows}" />
+          <StackPanel Grid.Row="2" Spacing="4">
+            <TextBlock Text="Objeto (ID)" FontSize="12" Opacity="0.7" />
+            <TextBox Text="{Binding ItemId}" />
+            <TextBlock Text="{Binding ItemLabel}" FontWeight="Bold" />
+            <TextBlock Text="Cantidad" FontSize="12" Opacity="0.7" />
+            <TextBox Text="{Binding ItemCount}" />
+            <Button Content="Poner / añadir objeto" HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center" Command="{Binding SetItemCommand}" />
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+              <Button Grid.Column="0" Content="Llenar bolsa" HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Center" Command="{Binding FillPouchCommand}" />
+              <Button Grid.Column="1" Content="Vaciar bolsa" HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Center" Command="{Binding ClearPouchCommand}" />
+            </Grid>
+          </StackPanel>
+        </Grid>
+      </TabItem>
+
+      <!-- ===== EVENTOS ===== -->
+      <TabItem Header="Eventos">
+        <StackPanel Spacing="8" Margin="0,8,0,0">
+          <Button Content="Cargar evento (.wc6 .wc7 .wc8 .wc9 .pgf .pgt .pcd)" HorizontalAlignment="Stretch"
+                  HorizontalContentAlignment="Center" Click="OnLoadGiftClick" />
+          <TextBlock Text="{Binding GiftInfo}" TextWrapping="Wrap" />
+          <Button Content="Inyectar en el álbum de eventos" HorizontalAlignment="Stretch"
+                  HorizontalContentAlignment="Center" Command="{Binding InjectGiftToAlbumCommand}" />
+          <Button Content="Convertir a Pokémon y poner en una caja" HorizontalAlignment="Stretch"
+                  HorizontalContentAlignment="Center" Command="{Binding InjectGiftToBoxCommand}" />
+        </StackPanel>
+      </TabItem>
+
+      <!-- ===== ENTRENADOR ===== -->
+      <TabItem Header="Yo">
+        <StackPanel Spacing="4" Margin="0,8,0,0">
+          <TextBlock Text="Nombre del entrenador" FontSize="12" Opacity="0.7" />
+          <TextBox Text="{Binding OtName}" />
+          <TextBlock Text="Dinero" FontSize="12" Opacity="0.7" />
+          <TextBox Text="{Binding Money}" />
+          <Button Content="Aplicar" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  Command="{Binding ApplyTrainerCommand}" />
+        </StackPanel>
+      </TabItem>
+
+    </TabControl>
   </Grid>
 </UserControl>

@@ -22,6 +22,7 @@ Sube el repo y ejecuta el workflow **Build APK**. El APK queda en Artifacts.
 
 ## Hitos
 1. [x] Abrir save y listar cajas (solo lectura)
-2. [ ] Editor de Pokémon + guardar
-3. [ ] Legalidad, Showdown, QR
-4. [ ] Gifts, batch editor, database
+2. [x] Editor de Pokémon (especie, apodo, nivel, objeto, movimientos, IVs/EVs) + guardar
+3. [x] Objetos (poner, llenar y vaciar bolsas), entrenador (OT, dinero)
+4. [~] Eventos: cargar .wc*/.pgf/.pgt/.pcd e inyectar (álbum experimental o Pokémon en caja)
+5. [ ] Legalidad, Showdown, QR, shiny, naturaleza, habilidad, cintas, party, batch editor, database
