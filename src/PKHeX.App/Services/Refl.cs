@@ -72,4 +72,26 @@ public static class Refl
     }
 
     private static object Conv(Type t, int v) => Conv(t, (object)v);
+
+    /// <summary>Invoca un método público de instancia por nombre y nº de argumentos; null si no existe o falla.</summary>
+    public static object? Invoke(object o, string name, params object[] args)
+    {
+        try
+        {
+            for (var t = o.GetType(); t is not null; t = t.BaseType)
+            {
+                foreach (var m in t.GetMethods(F))
+                {
+                    if (m.Name != name) continue;
+                    var ps = m.GetParameters();
+                    if (ps.Length != args.Length) continue;
+                    var conv = new object[args.Length];
+                    for (int i = 0; i < args.Length; i++) conv[i] = Conv(ps[i].ParameterType, args[i]);
+                    return m.Invoke(o, conv);
+                }
+            }
+        }
+        catch { }
+        return null;
+    }
 }

@@ -53,6 +53,22 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private int _evSpa;
     [ObservableProperty] private int _evSpd;
     [ObservableProperty] private int _evSpe;
+    [ObservableProperty] private int _natureIndex;
+    [ObservableProperty] private int _abilityId;
+    [ObservableProperty] private string _abilityLabel = "";
+    [ObservableProperty] private int _abilitySlot = -1;
+    [ObservableProperty] private int _pp1;
+    [ObservableProperty] private int _pp2;
+    [ObservableProperty] private int _pp3;
+    [ObservableProperty] private int _pp4;
+    [ObservableProperty] private int _ppUp1;
+    [ObservableProperty] private int _ppUp2;
+    [ObservableProperty] private int _ppUp3;
+    [ObservableProperty] private int _ppUp4;
+    public string[] NatureNames => NameLists.Natures;
+    public ObservableCollection<string> AbilityOptions { get; } = [];
+    private int[] _abilityOptionIds = [];
+    private bool _loading;
 
     // ---------- Objetos ----------
     public ObservableCollection<string> PouchNames { get; } = [];
@@ -193,15 +209,65 @@ public partial class MainViewModel : ObservableObject
         EvSpa = Refl.GetInt(pk, "EV_SPA");
         EvSpd = Refl.GetInt(pk, "EV_SPD");
         EvSpe = Refl.GetInt(pk, "EV_SPE");
+
+        _loading = true;
+        NatureIndex = Math.Clamp(Refl.GetInt(pk, "Nature"), 0, 24);
+        AbilityId = Refl.GetInt(pk, "Ability");
+        BuildAbilityOptions(pk);
+        Pp1 = Refl.GetInt(pk, "Move1_PP"); PpUp1 = Refl.GetInt(pk, "Move1_PPUps");
+        Pp2 = Refl.GetInt(pk, "Move2_PP"); PpUp2 = Refl.GetInt(pk, "Move2_PPUps");
+        Pp3 = Refl.GetInt(pk, "Move3_PP"); PpUp3 = Refl.GetInt(pk, "Move3_PPUps");
+        Pp4 = Refl.GetInt(pk, "Move4_PP"); PpUp4 = Refl.GetInt(pk, "Move4_PPUps");
+        _loading = false;
         EditorOpen = true;
     }
 
     partial void OnSpeciesIdChanged(int value) => SpeciesLabel = NameLists.Species(value);
     partial void OnHeldItemChanged(int value) => HeldItemLabel = value == 0 ? "(ninguno)" : NameLists.Item(value);
-    partial void OnMove1Changed(int value) => UpdateMovesLabel();
-    partial void OnMove2Changed(int value) => UpdateMovesLabel();
-    partial void OnMove3Changed(int value) => UpdateMovesLabel();
-    partial void OnMove4Changed(int value) => UpdateMovesLabel();
+    partial void OnMove1Changed(int value) { UpdateMovesLabel(); if (!_loading) Pp1 = MaxPp(value, PpUp1); }
+    partial void OnMove2Changed(int value) { UpdateMovesLabel(); if (!_loading) Pp2 = MaxPp(value, PpUp2); }
+    partial void OnMove3Changed(int value) { UpdateMovesLabel(); if (!_loading) Pp3 = MaxPp(value, PpUp3); }
+    partial void OnMove4Changed(int value) { UpdateMovesLabel(); if (!_loading) Pp4 = MaxPp(value, PpUp4); }
+    partial void OnPpUp1Changed(int value) { if (!_loading) Pp1 = MaxPp(Move1, value); }
+    partial void OnPpUp2Changed(int value) { if (!_loading) Pp2 = MaxPp(Move2, value); }
+    partial void OnPpUp3Changed(int value) { if (!_loading) Pp3 = MaxPp(Move3, value); }
+    partial void OnPpUp4Changed(int value) { if (!_loading) Pp4 = MaxPp(Move4, value); }
+    partial void OnAbilityIdChanged(int value) => AbilityLabel = value == 0 ? "(ninguna)" : NameLists.Ability(value);
+
+    partial void OnAbilitySlotChanged(int value)
+    {
+        if (_loading || value < 0 || value >= _abilityOptionIds.Length) return;
+        AbilityId = _abilityOptionIds[value];
+    }
+
+    private int MaxPp(int move, int ups)
+    {
+        if (_editing is null || move <= 0) return 0;
+        var r = Refl.Invoke(_editing, "GetMovePP", move, Math.Clamp(ups, 0, 3));
+        try { return r is null ? 0 : Convert.ToInt32(r); } catch { return 0; }
+    }
+
+    private void BuildAbilityOptions(object pk)
+    {
+        AbilityOptions.Clear();
+        var ids = new List<int>();
+        var pi = Refl.GetObj(pk, "PersonalInfo");
+        if (pi is not null)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                var r = Refl.Invoke(pi, "GetAbilityAtIndex", i);
+                if (r is null) continue;
+                int id; try { id = Convert.ToInt32(r); } catch { continue; }
+                ids.Add(id);
+                string tag = i == 2 ? "Oculta" : $"Hab. {i + 1}";
+                AbilityOptions.Add($"{tag}: {NameLists.Ability(id)}");
+            }
+        }
+        _abilityOptionIds = ids.ToArray();
+        int cur = Array.IndexOf(_abilityOptionIds, AbilityId);
+        AbilitySlot = cur;
+    }
 
     private void UpdateMovesLabel()
         => MovesLabel = string.Join(" · ", new[] { Move1, Move2, Move3, Move4 }.Select(NameLists.Move));
@@ -238,8 +304,58 @@ public partial class MainViewModel : ObservableObject
             Refl.SetInt(pk, "EV_SPD", Math.Clamp(EvSpd, 0, 252));
             Refl.SetInt(pk, "EV_SPE", Math.Clamp(EvSpe, 0, 252));
 
+            int nat = Math.Clamp(NatureIndex, 0, 24);
+            Refl.SetInt(pk, "Nature", nat);
+            Refl.SetInt(pk, "StatNature", nat);
+
+            Refl.SetInt(pk, "Ability", AbilityId);
+            int slotIdx = Array.IndexOf(_abilityOptionIds, AbilityId);
+            if (slotIdx >= 0) Refl.SetInt(pk, "AbilityNumber", 1 << slotIdx);
+
+            Refl.SetInt(pk, "Move1_PPUps", Math.Clamp(PpUp1, 0, 3));
+            Refl.SetInt(pk, "Move2_PPUps", Math.Clamp(PpUp2, 0, 3));
+            Refl.SetInt(pk, "Move3_PPUps", Math.Clamp(PpUp3, 0, 3));
+            Refl.SetInt(pk, "Move4_PPUps", Math.Clamp(PpUp4, 0, 3));
+            Refl.SetInt(pk, "Move1_PP", Math.Clamp(Pp1, 0, 99));
+            Refl.SetInt(pk, "Move2_PP", Math.Clamp(Pp2, 0, 99));
+            Refl.SetInt(pk, "Move3_PP", Math.Clamp(Pp3, 0, 99));
+            Refl.SetInt(pk, "Move4_PP", Math.Clamp(Pp4, 0, 99));
+
+            // El juego usa las stats guardadas (nivel y stats calculadas), no solo EXP/IVs:
+            // hay que recalcularlas o el cambio de nivel/IVs/naturaleza no se nota.
+            int lvl = Math.Clamp(Level, 1, 100);
+            Refl.SetInt(pk, "Stat_Level", lvl);
+            Refl.Invoke(pk, "ForcePartyData");
+            Refl.Invoke(pk, "ResetPartyStats");
+            Refl.Invoke(pk, "RefreshChecksum");
+
             _sav.SetBoxSlotAtIndex(pk, BoxIndex, _editingSlot);
-            Status = "Pokémon actualizado (recuerda pulsar Guardar).";
+
+            // Verificación: releer del save y comparar.
+            var back = _sav.GetBoxData(BoxIndex)[_editingSlot];
+            var bad = new List<string>();
+            void Chk(string label, string prop, int expected)
+            {
+                int got = Refl.GetInt(back, prop);
+                if (got != expected) bad.Add($"{label}: pediste {expected}, quedó {got}");
+            }
+            Chk("Nivel", "CurrentLevel", lvl);
+            Chk("IV HP", "IV_HP", Math.Clamp(IvHp, 0, 31));
+            Chk("IV Atq", "IV_ATK", Math.Clamp(IvAtk, 0, 31));
+            Chk("IV Def", "IV_DEF", Math.Clamp(IvDef, 0, 31));
+            Chk("IV AtEsp", "IV_SPA", Math.Clamp(IvSpa, 0, 31));
+            Chk("IV DefEsp", "IV_SPD", Math.Clamp(IvSpd, 0, 31));
+            Chk("IV Vel", "IV_SPE", Math.Clamp(IvSpe, 0, 31));
+            Chk("Naturaleza", "Nature", nat);
+            Chk("Habilidad", "Ability", AbilityId);
+            Chk("PP1", "Move1_PP", Math.Clamp(Pp1, 0, 99));
+            Chk("PP2", "Move2_PP", Math.Clamp(Pp2, 0, 99));
+            Chk("PP3", "Move3_PP", Math.Clamp(Pp3, 0, 99));
+            Chk("PP4", "Move4_PP", Math.Clamp(Pp4, 0, 99));
+
+            Status = bad.Count == 0
+                ? "Pokémon actualizado y verificado (recuerda pulsar Guardar)."
+                : "Pokémon actualizado, pero estos campos no quedaron como pediste: " + string.Join("; ", bad);
             EditorOpen = false;
             RefreshBox();
         }
@@ -654,6 +770,25 @@ public partial class MainViewModel : ObservableObject
         int value = FlagKind == 2 ? FlagValue : (FlagValue != 0 ? 1 : 0);
         if (FlagService.TrySet(fw, FlagKind, index, value, out var err))
             FlagResult = $"{FlagQuery.Trim()} → {FlagService.KindNames[FlagKind]} #{index} ← {value} (recuerda pulsar Guardar)";
+        else FlagResult = err ?? "Error.\n" + FlagService.Describe(fw);
+    }
+
+    [RelayCommand]
+    private void ActivateDarkrai()
+    {
+        var fw = CurrentFlags();
+        if (fw is null) return;
+        // HAIHUEVENT_ID_D30 = Work #275 (Carné de socio / Darkrai). Se escribe por índice,
+        // porque ese nombre no viene en la lista de nombres de PKHeX.Core.
+        const int kind = 2, index = 275;
+        if (FlagService.TrySet(fw, kind, index, 1, out var err))
+        {
+            FlagKind = kind;
+            FlagQuery = index.ToString();
+            FlagValue = 1;
+            FlagResult = "HAIHUEVENT_ID_D30 → Work #275 ← 1. Pulsa Guardar. " +
+                         "Recuerda: también necesitas el Carné de socio y haber hecho el evento de Cresselia.";
+        }
         else FlagResult = err ?? "Error.\n" + FlagService.Describe(fw);
     }
 
