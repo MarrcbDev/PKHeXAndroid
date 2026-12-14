@@ -5,14 +5,16 @@
              x:DataType="vm:MainViewModel">
   <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="8" RowSpacing="6">
 
-    <Grid Grid.Row="0" ColumnDefinitions="*,*" ColumnSpacing="6">
-      <Button Grid.Column="0" Content="Abrir save" HorizontalAlignment="Stretch"
+    <Grid Grid.Row="0" ColumnDefinitions="*,*" ColumnSpacing="8">
+      <Button Grid.Column="0" Content="📂  Abrir save" HorizontalAlignment="Stretch" Classes="accent"
               HorizontalContentAlignment="Center" Click="OnOpenClick" />
-      <Button Grid.Column="1" Content="Guardar" HorizontalAlignment="Stretch"
+      <Button Grid.Column="1" Content="💾  Guardar" HorizontalAlignment="Stretch"
               HorizontalContentAlignment="Center" Click="OnSaveClick"
               IsEnabled="{Binding CanEdit}" />
     </Grid>
-    <TextBlock Grid.Row="1" Text="{Binding Info}" TextWrapping="Wrap" />
+    <Border Grid.Row="1" Classes="card" Margin="0" Padding="12,8">
+      <TextBlock Text="{Binding Info}" TextWrapping="Wrap" FontWeight="SemiBold" />
+    </Border>
     <TextBlock Grid.Row="2" Text="{Binding Status}" TextWrapping="Wrap" Foreground="Orange" />
 
     <TabControl Grid.Row="3" TabStripPlacement="Bottom">
@@ -32,107 +34,142 @@
           </Grid>
 
           <ScrollViewer IsVisible="{Binding EditorOpen}">
-            <StackPanel Spacing="4" Margin="0,0,0,16">
-          <TextBlock Text="Especie (ID)" FontSize="12" Opacity="0.7" />
-          <TextBox Text="{Binding SpeciesId}" />
-          <TextBlock Text="{Binding SpeciesLabel}" FontWeight="Bold" />
-          <TextBlock Text="Apodo" FontSize="12" Opacity="0.7" />
-          <TextBox Text="{Binding Nickname}" />
-          <TextBlock Text="Nivel" FontSize="12" Opacity="0.7" />
-          <TextBox Text="{Binding Level}" />
-          <TextBlock Text="Naturaleza" FontSize="12" Opacity="0.7" />
-          <ComboBox ItemsSource="{Binding NatureNames}" SelectedIndex="{Binding NatureIndex, Mode=TwoWay}"
-                    HorizontalAlignment="Stretch" />
-          <TextBlock Text="Habilidad (elige una de la especie)" FontSize="12" Opacity="0.7" />
-          <ComboBox ItemsSource="{Binding AbilityOptions}" SelectedIndex="{Binding AbilitySlot, Mode=TwoWay}"
-                    HorizontalAlignment="Stretch" />
-          <TextBlock Text="Habilidad (ID, para poner una distinta)" FontSize="12" Opacity="0.7" />
-          <TextBox Text="{Binding AbilityId}" />
-          <TextBlock Text="{Binding AbilityLabel}" FontWeight="Bold" />
-          <TextBlock Text="Objeto equipado (ID)" FontSize="12" Opacity="0.7" />
-          <TextBox Text="{Binding HeldItem}" />
-          <TextBlock Text="{Binding HeldItemLabel}" FontWeight="Bold" />
-          <TextBlock Text="Movimiento 1 (ID)" FontSize="12" Opacity="0.7" />
-          <TextBox Text="{Binding Move1}" />
-          <TextBlock Text="Movimiento 2 (ID)" FontSize="12" Opacity="0.7" />
-          <TextBox Text="{Binding Move2}" />
-          <TextBlock Text="Movimiento 3 (ID)" FontSize="12" Opacity="0.7" />
-          <TextBox Text="{Binding Move3}" />
-          <TextBlock Text="Movimiento 4 (ID)" FontSize="12" Opacity="0.7" />
-          <TextBox Text="{Binding Move4}" />
-          <TextBlock Text="{Binding MovesLabel}" TextWrapping="Wrap" FontWeight="Bold" />
-          <TextBlock Text="PP actuales (mov. 1-4)" FontWeight="Bold" Margin="0,8,0,0" />
-          <UniformGrid Columns="4">
-            <TextBox Text="{Binding Pp1}" Margin="2" />
-            <TextBox Text="{Binding Pp2}" Margin="2" />
-            <TextBox Text="{Binding Pp3}" Margin="2" />
-            <TextBox Text="{Binding Pp4}" Margin="2" />
-          </UniformGrid>
-          <TextBlock Text="PP Máx (subidas 0-3, mov. 1-4)" FontWeight="Bold" Margin="0,4,0,0" />
-          <UniformGrid Columns="4">
-            <TextBox Text="{Binding PpUp1}" Margin="2" />
-            <TextBox Text="{Binding PpUp2}" Margin="2" />
-            <TextBox Text="{Binding PpUp3}" Margin="2" />
-            <TextBox Text="{Binding PpUp4}" Margin="2" />
-          </UniformGrid>
-          <TextBlock Text="IVs (0-31)" FontWeight="Bold" Margin="0,8,0,0" />
+            <StackPanel Margin="0,4,0,16">
+
+              <Border Classes="card">
+                <StackPanel Spacing="2">
+                  <TextBlock Text="{Binding SpeciesLabel}" Classes="title" />
+                  <TextBlock Text="Datos básicos" Classes="h" Margin="0,8,0,0" />
+                  <TextBlock Text="Especie (ID)" Classes="lbl" />
+                  <TextBox Text="{Binding SpeciesId}" />
+                  <TextBlock Text="Forma (Shaymin, Giratina, Gastrodon…)" Classes="lbl" />
+                  <ComboBox ItemsSource="{Binding FormOptions}" SelectedIndex="{Binding FormIndex, Mode=TwoWay}"
+                            HorizontalAlignment="Stretch" />
+                  <TextBlock Text="Shiny" Classes="lbl" />
+                  <ComboBox ItemsSource="{Binding ShinyOptions}" SelectedIndex="{Binding ShinyIndex, Mode=TwoWay}"
+                            HorizontalAlignment="Stretch" />
+                  <TextBlock Text="Apodo" Classes="lbl" />
+                  <TextBox Text="{Binding Nickname}" />
+                  <TextBlock Text="Nivel" Classes="lbl" />
+                  <TextBox Text="{Binding Level}" />
+                  <TextBlock Text="Objeto equipado (ID)" Classes="lbl" />
+                  <TextBox Text="{Binding HeldItem}" />
+                  <TextBlock Text="{Binding HeldItemLabel}" FontWeight="SemiBold" Opacity="0.85" />
+                </StackPanel>
+              </Border>
+
+              <Border Classes="card">
+                <StackPanel Spacing="2">
+                  <TextBlock Text="Naturaleza y habilidad" Classes="h" />
+                  <TextBlock Text="Naturaleza" Classes="lbl" />
+                  <ComboBox ItemsSource="{Binding NatureNames}" SelectedIndex="{Binding NatureIndex, Mode=TwoWay}"
+                            HorizontalAlignment="Stretch" />
+                  <TextBlock Text="Habilidad de la especie" Classes="lbl" />
+                  <ComboBox ItemsSource="{Binding AbilityOptions}" SelectedIndex="{Binding AbilitySlot, Mode=TwoWay}"
+                            HorizontalAlignment="Stretch" />
+                  <TextBlock Text="Habilidad (ID, para una distinta)" Classes="lbl" />
+                  <TextBox Text="{Binding AbilityId}" />
+                  <TextBlock Text="{Binding AbilityLabel}" FontWeight="SemiBold" Opacity="0.85" />
+                </StackPanel>
+              </Border>
+
+              <Border Classes="card">
+                <StackPanel Spacing="2">
+                  <TextBlock Text="Movimientos" Classes="h" />
+                  <TextBlock Text="Movimiento 1 (ID)" Classes="lbl" />
+                  <TextBox Text="{Binding Move1}" />
+                  <TextBlock Text="Movimiento 2 (ID)" Classes="lbl" />
+                  <TextBox Text="{Binding Move2}" />
+                  <TextBlock Text="Movimiento 3 (ID)" Classes="lbl" />
+                  <TextBox Text="{Binding Move3}" />
+                  <TextBlock Text="Movimiento 4 (ID)" Classes="lbl" />
+                  <TextBox Text="{Binding Move4}" />
+                  <TextBlock Text="{Binding MovesLabel}" TextWrapping="Wrap" FontWeight="SemiBold" Opacity="0.85" />
+                  <TextBlock Text="PP actuales (1-4)" Classes="lbl" Margin="2,10,0,0" />
+                  <UniformGrid Columns="4">
+                    <TextBox Text="{Binding Pp1}" Margin="2" TextAlignment="Center" />
+                    <TextBox Text="{Binding Pp2}" Margin="2" TextAlignment="Center" />
+                    <TextBox Text="{Binding Pp3}" Margin="2" TextAlignment="Center" />
+                    <TextBox Text="{Binding Pp4}" Margin="2" TextAlignment="Center" />
+                  </UniformGrid>
+                  <TextBlock Text="Subidas de PP (0-3)" Classes="lbl" />
+                  <UniformGrid Columns="4">
+                    <TextBox Text="{Binding PpUp1}" Margin="2" TextAlignment="Center" />
+                    <TextBox Text="{Binding PpUp2}" Margin="2" TextAlignment="Center" />
+                    <TextBox Text="{Binding PpUp3}" Margin="2" TextAlignment="Center" />
+                    <TextBox Text="{Binding PpUp4}" Margin="2" TextAlignment="Center" />
+                  </UniformGrid>
+                </StackPanel>
+              </Border>
+
+              <Border Classes="card">
+                <StackPanel Spacing="2">
+                  <TextBlock Text="IVs (0-31)" Classes="h" />
           <UniformGrid Columns="3">
             <StackPanel Margin="2">
-              <TextBlock Text="HP" FontSize="12" Opacity="0.7" />
-              <TextBox Text="{Binding IvHp}" />
+              <TextBlock Text="HP" Classes="lbl" HorizontalAlignment="Center" />
+              <TextBox Text="{Binding IvHp}" TextAlignment="Center" />
             </StackPanel>
             <StackPanel Margin="2">
-              <TextBlock Text="Atk" FontSize="12" Opacity="0.7" />
-              <TextBox Text="{Binding IvAtk}" />
+              <TextBlock Text="Atq" Classes="lbl" HorizontalAlignment="Center" />
+              <TextBox Text="{Binding IvAtk}" TextAlignment="Center" />
             </StackPanel>
             <StackPanel Margin="2">
-              <TextBlock Text="Def" FontSize="12" Opacity="0.7" />
-              <TextBox Text="{Binding IvDef}" />
+              <TextBlock Text="Def" Classes="lbl" HorizontalAlignment="Center" />
+              <TextBox Text="{Binding IvDef}" TextAlignment="Center" />
             </StackPanel>
             <StackPanel Margin="2">
-              <TextBlock Text="SpA" FontSize="12" Opacity="0.7" />
-              <TextBox Text="{Binding IvSpa}" />
+              <TextBlock Text="AtEsp" Classes="lbl" HorizontalAlignment="Center" />
+              <TextBox Text="{Binding IvSpa}" TextAlignment="Center" />
             </StackPanel>
             <StackPanel Margin="2">
-              <TextBlock Text="SpD" FontSize="12" Opacity="0.7" />
-              <TextBox Text="{Binding IvSpd}" />
+              <TextBlock Text="DefEsp" Classes="lbl" HorizontalAlignment="Center" />
+              <TextBox Text="{Binding IvSpd}" TextAlignment="Center" />
             </StackPanel>
             <StackPanel Margin="2">
-              <TextBlock Text="Vel" FontSize="12" Opacity="0.7" />
-              <TextBox Text="{Binding IvSpe}" />
+              <TextBlock Text="Vel" Classes="lbl" HorizontalAlignment="Center" />
+              <TextBox Text="{Binding IvSpe}" TextAlignment="Center" />
             </StackPanel>
           </UniformGrid>
-          <TextBlock Text="EVs (0-252)" FontWeight="Bold" Margin="0,8,0,0" />
+                </StackPanel>
+              </Border>
+
+              <Border Classes="card">
+                <StackPanel Spacing="2">
+                  <TextBlock Text="EVs (0-252)" Classes="h" />
           <UniformGrid Columns="3">
             <StackPanel Margin="2">
-              <TextBlock Text="HP" FontSize="12" Opacity="0.7" />
-              <TextBox Text="{Binding EvHp}" />
+              <TextBlock Text="HP" Classes="lbl" HorizontalAlignment="Center" />
+              <TextBox Text="{Binding EvHp}" TextAlignment="Center" />
             </StackPanel>
             <StackPanel Margin="2">
-              <TextBlock Text="Atk" FontSize="12" Opacity="0.7" />
-              <TextBox Text="{Binding EvAtk}" />
+              <TextBlock Text="Atq" Classes="lbl" HorizontalAlignment="Center" />
+              <TextBox Text="{Binding EvAtk}" TextAlignment="Center" />
             </StackPanel>
             <StackPanel Margin="2">
-              <TextBlock Text="Def" FontSize="12" Opacity="0.7" />
-              <TextBox Text="{Binding EvDef}" />
+              <TextBlock Text="Def" Classes="lbl" HorizontalAlignment="Center" />
+              <TextBox Text="{Binding EvDef}" TextAlignment="Center" />
             </StackPanel>
             <StackPanel Margin="2">
-              <TextBlock Text="SpA" FontSize="12" Opacity="0.7" />
-              <TextBox Text="{Binding EvSpa}" />
+              <TextBlock Text="AtEsp" Classes="lbl" HorizontalAlignment="Center" />
+              <TextBox Text="{Binding EvSpa}" TextAlignment="Center" />
             </StackPanel>
             <StackPanel Margin="2">
-              <TextBlock Text="SpD" FontSize="12" Opacity="0.7" />
-              <TextBox Text="{Binding EvSpd}" />
+              <TextBlock Text="DefEsp" Classes="lbl" HorizontalAlignment="Center" />
+              <TextBox Text="{Binding EvSpd}" TextAlignment="Center" />
             </StackPanel>
             <StackPanel Margin="2">
-              <TextBlock Text="Vel" FontSize="12" Opacity="0.7" />
-              <TextBox Text="{Binding EvSpe}" />
+              <TextBlock Text="Vel" Classes="lbl" HorizontalAlignment="Center" />
+              <TextBox Text="{Binding EvSpe}" TextAlignment="Center" />
             </StackPanel>
           </UniformGrid>
-              <Grid ColumnDefinitions="*,*" ColumnSpacing="6" Margin="0,8,0,0">
-                <Button Grid.Column="0" Content="Aplicar" HorizontalAlignment="Stretch"
+                </StackPanel>
+              </Border>
+
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                <Button Grid.Column="0" Content="✔  Aplicar" HorizontalAlignment="Stretch" Classes="accent"
                         HorizontalContentAlignment="Center" Command="{Binding ApplyEditorCommand}" />
-                <Button Grid.Column="1" Content="Cancelar" HorizontalAlignment="Stretch"
+                <Button Grid.Column="1" Content="✖  Cancelar" HorizontalAlignment="Stretch"
                         HorizontalContentAlignment="Center" Command="{Binding CancelEditorCommand}" />
               </Grid>
             </StackPanel>

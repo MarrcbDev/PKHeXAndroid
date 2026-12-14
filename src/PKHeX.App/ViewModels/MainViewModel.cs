@@ -65,6 +65,11 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private int _ppUp2;
     [ObservableProperty] private int _ppUp3;
     [ObservableProperty] private int _ppUp4;
+    [ObservableProperty] private int _shinyIndex;
+    [ObservableProperty] private int _formIndex;
+    public ObservableCollection<string> FormOptions { get; } = [];
+    public string[] ShinyOptions => FormShiny.ShinyOptions;
+    private int _origShiny;
     public string[] NatureNames => NameLists.Natures;
     public ObservableCollection<string> AbilityOptions { get; } = [];
     private int[] _abilityOptionIds = [];
@@ -214,6 +219,11 @@ public partial class MainViewModel : ObservableObject
         NatureIndex = Math.Clamp(Refl.GetInt(pk, "Nature"), 0, 24);
         AbilityId = Refl.GetInt(pk, "Ability");
         BuildAbilityOptions(pk);
+        _origShiny = FormShiny.GetKind(pk);
+        ShinyIndex = _origShiny;
+        int form = Refl.GetInt(pk, "Form");
+        BuildFormOptions(pk, SpeciesId, form);
+        FormIndex = form;
         Pp1 = Refl.GetInt(pk, "Move1_PP"); PpUp1 = Refl.GetInt(pk, "Move1_PPUps");
         Pp2 = Refl.GetInt(pk, "Move2_PP"); PpUp2 = Refl.GetInt(pk, "Move2_PPUps");
         Pp3 = Refl.GetInt(pk, "Move3_PP"); PpUp3 = Refl.GetInt(pk, "Move3_PPUps");
@@ -222,7 +232,21 @@ public partial class MainViewModel : ObservableObject
         EditorOpen = true;
     }
 
-    partial void OnSpeciesIdChanged(int value) => SpeciesLabel = NameLists.Species(value);
+    partial void OnSpeciesIdChanged(int value)
+    {
+        SpeciesLabel = NameLists.Species(value);
+        if (!_loading && _editing is not null)
+        {
+            BuildFormOptions(_editing, value, 0);
+            FormIndex = 0;
+        }
+    }
+
+    private void BuildFormOptions(object pk, int species, int currentForm)
+    {
+        FormOptions.Clear();
+        foreach (var n in FormShiny.FormNames(pk, species, currentForm)) FormOptions.Add(n);
+    }
     partial void OnHeldItemChanged(int value) => HeldItemLabel = value == 0 ? "(ninguno)" : NameLists.Item(value);
     partial void OnMove1Changed(int value) { UpdateMovesLabel(); if (!_loading) Pp1 = MaxPp(value, PpUp1); }
     partial void OnMove2Changed(int value) { UpdateMovesLabel(); if (!_loading) Pp2 = MaxPp(value, PpUp2); }
@@ -304,6 +328,9 @@ public partial class MainViewModel : ObservableObject
             Refl.SetInt(pk, "EV_SPD", Math.Clamp(EvSpd, 0, 252));
             Refl.SetInt(pk, "EV_SPE", Math.Clamp(EvSpe, 0, 252));
 
+            if (FormIndex >= 0) Refl.SetInt(pk, "Form", FormIndex);
+            FormShiny.SetKind(pk, ShinyIndex);
+
             int nat = Math.Clamp(NatureIndex, 0, 24);
             Refl.SetInt(pk, "Nature", nat);
             Refl.SetInt(pk, "StatNature", nat);
@@ -347,6 +374,8 @@ public partial class MainViewModel : ObservableObject
             Chk("IV DefEsp", "IV_SPD", Math.Clamp(IvSpd, 0, 31));
             Chk("IV Vel", "IV_SPE", Math.Clamp(IvSpe, 0, 31));
             Chk("Naturaleza", "Nature", nat);
+            if (FormIndex >= 0) Chk("Forma", "Form", FormIndex);
+            if (FormShiny.GetKind(back) != ShinyIndex) bad.Add("Shiny: no quedó como pediste");
             Chk("Habilidad", "Ability", AbilityId);
             Chk("PP1", "Move1_PP", Math.Clamp(Pp1, 0, 99));
             Chk("PP2", "Move2_PP", Math.Clamp(Pp2, 0, 99));

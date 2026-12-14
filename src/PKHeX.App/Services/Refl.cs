@@ -94,4 +94,14 @@ public static class Refl
         catch { }
         return null;
     }
+
+    public static bool SetValue(object o, string name, object value)
+    {
+        var t = o.GetType();
+        var p = FindProp(t, name);
+        if (p is { CanWrite: true }) { p.SetValue(o, Conv(p.PropertyType, value)); return true; }
+        var f = FindField(t, name);
+        if (f is not null) { f.SetValue(o, Conv(f.FieldType, value)); return true; }
+        return false;
+    }
 }
