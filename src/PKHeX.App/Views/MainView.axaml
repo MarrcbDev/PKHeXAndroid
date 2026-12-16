@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PKHeX.App.ViewModels"
+             xmlns:v="using:PKHeX.App.Views"
              x:Class="PKHeX.App.Views.MainView"
              x:DataType="vm:MainViewModel">
   <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="8" RowSpacing="6">
@@ -40,7 +41,7 @@
                 <StackPanel Spacing="2">
                   <TextBlock Text="{Binding SpeciesLabel}" Classes="title" />
                   <TextBlock Text="Datos básicos" Classes="h" Margin="0,8,0,0" />
-                  <TextBlock Text="Especie (ID)" Classes="lbl" />
+                  <TextBlock Text="Especie" Classes="lbl" />
                   <TextBox Text="{Binding SpeciesId}" />
                   <TextBlock Text="Forma (Shaymin, Giratina, Gastrodon…)" Classes="lbl" />
                   <ComboBox ItemsSource="{Binding FormOptions}" SelectedIndex="{Binding FormIndex, Mode=TwoWay}"
@@ -52,8 +53,8 @@
                   <TextBox Text="{Binding Nickname}" />
                   <TextBlock Text="Nivel" Classes="lbl" />
                   <TextBox Text="{Binding Level}" />
-                  <TextBlock Text="Objeto equipado (ID)" Classes="lbl" />
-                  <TextBox Text="{Binding HeldItem}" />
+                  <TextBlock Text="Objeto equipado" Classes="lbl" />
+                  <v:IdPicker Options="{Binding ItemChoices}" Value="{Binding HeldItem, Mode=TwoWay}" />
                   <TextBlock Text="{Binding HeldItemLabel}" FontWeight="SemiBold" Opacity="0.85" />
                 </StackPanel>
               </Border>
@@ -67,8 +68,8 @@
                   <TextBlock Text="Habilidad de la especie" Classes="lbl" />
                   <ComboBox ItemsSource="{Binding AbilityOptions}" SelectedIndex="{Binding AbilitySlot, Mode=TwoWay}"
                             HorizontalAlignment="Stretch" />
-                  <TextBlock Text="Habilidad (ID, para una distinta)" Classes="lbl" />
-                  <TextBox Text="{Binding AbilityId}" />
+                  <TextBlock Text="Habilidad (otra distinta)" Classes="lbl" />
+                  <v:IdPicker Options="{Binding AbilityChoices}" Value="{Binding AbilityId, Mode=TwoWay}" />
                   <TextBlock Text="{Binding AbilityLabel}" FontWeight="SemiBold" Opacity="0.85" />
                 </StackPanel>
               </Border>
@@ -76,14 +77,14 @@
               <Border Classes="card">
                 <StackPanel Spacing="2">
                   <TextBlock Text="Movimientos" Classes="h" />
-                  <TextBlock Text="Movimiento 1 (ID)" Classes="lbl" />
-                  <TextBox Text="{Binding Move1}" />
-                  <TextBlock Text="Movimiento 2 (ID)" Classes="lbl" />
-                  <TextBox Text="{Binding Move2}" />
-                  <TextBlock Text="Movimiento 3 (ID)" Classes="lbl" />
-                  <TextBox Text="{Binding Move3}" />
-                  <TextBlock Text="Movimiento 4 (ID)" Classes="lbl" />
-                  <TextBox Text="{Binding Move4}" />
+                  <TextBlock Text="Movimiento 1" Classes="lbl" />
+                  <v:IdPicker Options="{Binding MoveChoices}" Value="{Binding Move1, Mode=TwoWay}" />
+                  <TextBlock Text="Movimiento 2" Classes="lbl" />
+                  <v:IdPicker Options="{Binding MoveChoices}" Value="{Binding Move2, Mode=TwoWay}" />
+                  <TextBlock Text="Movimiento 3" Classes="lbl" />
+                  <v:IdPicker Options="{Binding MoveChoices}" Value="{Binding Move3, Mode=TwoWay}" />
+                  <TextBlock Text="Movimiento 4" Classes="lbl" />
+                  <v:IdPicker Options="{Binding MoveChoices}" Value="{Binding Move4, Mode=TwoWay}" />
                   <TextBlock Text="{Binding MovesLabel}" TextWrapping="Wrap" FontWeight="SemiBold" Opacity="0.85" />
                   <TextBlock Text="PP actuales (1-4)" Classes="lbl" Margin="2,10,0,0" />
                   <UniformGrid Columns="4">
@@ -184,8 +185,8 @@
                     SelectedIndex="{Binding SelectedPouch, Mode=TwoWay}" />
           <ListBox Grid.Row="1" ItemsSource="{Binding ItemRows}" />
           <StackPanel Grid.Row="2" Spacing="4">
-            <TextBlock Text="Objeto (ID)" FontSize="12" Opacity="0.7" />
-            <TextBox Text="{Binding ItemId}" />
+            <TextBlock Text="Objeto" FontSize="12" Opacity="0.7" />
+            <v:IdPicker Options="{Binding BagChoices}" Value="{Binding ItemId, Mode=TwoWay}" />
             <TextBlock Text="{Binding ItemLabel}" FontWeight="Bold" />
             <TextBlock Text="Cantidad" FontSize="12" Opacity="0.7" />
             <TextBox Text="{Binding ItemCount}" />
@@ -237,7 +238,7 @@
                       HorizontalContentAlignment="Center" Command="{Binding WriteFlagCommand}" />
             </Grid>
             <Button Content="Activar evento Darkrai (HAIHUEVENT_ID_D30)" HorizontalAlignment="Stretch"
-                    HorizontalContentAlignment="Center" Command="{Binding ActivateDarkraiCommand}" />
+                    HorizontalContentAlignment="Center" IsVisible="{Binding IsBdsp}" Command="{Binding ActivateDarkraiCommand}" />
             <TextBlock Text="{Binding FlagResult}" TextWrapping="Wrap" FontWeight="Bold" />
             <TextBlock Text="{Binding FlagNamesInfo}" TextWrapping="Wrap" FontSize="12" Opacity="0.7" />
             <Button Content="Importar lista de nombres (.txt / .csv)" HorizontalAlignment="Stretch"

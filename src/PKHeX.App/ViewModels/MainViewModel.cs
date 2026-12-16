@@ -75,6 +75,13 @@ public partial class MainViewModel : ObservableObject
     private int[] _abilityOptionIds = [];
     private bool _loading;
 
+    // ---------- Listas según el juego ----------
+    [ObservableProperty] private IReadOnlyList<ComboItem> _moveChoices = [];
+    [ObservableProperty] private IReadOnlyList<ComboItem> _itemChoices = [];
+    [ObservableProperty] private IReadOnlyList<ComboItem> _abilityChoices = [];
+    [ObservableProperty] private IReadOnlyList<ComboItem> _bagChoices = [];
+    [ObservableProperty] private bool _isBdsp;
+
     // ---------- Objetos ----------
     public ObservableCollection<string> PouchNames { get; } = [];
     public ObservableCollection<string> ItemRows { get; } = [];
@@ -103,6 +110,19 @@ public partial class MainViewModel : ObservableObject
         }
 
         _sav = sav;
+        // Descartar datos del save anterior.
+        _editing = null;
+        _ref = null;
+        _diffs = [];
+        _bag = null;
+        DiffRows.Clear();
+        RefInfo = "Sin save de referencia";
+        ItemId = 0;
+        NameLists.Load(sav);
+        MoveChoices = NameLists.MoveOptions;
+        ItemChoices = NameLists.ItemOptions;
+        AbilityChoices = NameLists.AbilityList;
+        IsBdsp = sav is SAV8BS;
         FileName = string.IsNullOrWhiteSpace(fileName) ? "save.sav" : fileName;
         CanEdit = true;
         EditorOpen = false;
@@ -474,6 +494,12 @@ public partial class MainViewModel : ObservableObject
         try
         {
             var p = BagAccess.Pouches(_bag!).ElementAt(SelectedPouch);
+            // Solo los objetos que admite esta bolsa.
+            BagChoices = Refl.GetObj(p, "LegalItems") is IEnumerable legal
+                ? legal.Cast<object>().Select(Convert.ToInt32).Where(id => id > 0)
+                    .Select(id => new ComboItem(NameLists.Item(id), id)).OrderBy(c => c.Text).ToList()
+                : ItemChoices;
+            if (BagChoices.Count == 0) BagChoices = ItemChoices;
             if (Refl.GetObj(p, "Items") is not Array items) return;
             for (int i = 0; i < items.Length; i++)
             {

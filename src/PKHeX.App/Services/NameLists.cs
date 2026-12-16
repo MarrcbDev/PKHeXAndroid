@@ -1,18 +1,35 @@
-using System.Collections;
 using PKHeX.Core;
 
 namespace PKHeX.App.Services;
 
-/// <summary>Nombres de objetos/movimientos/especies (inglés), cargados por reflexión desde GameInfo.</summary>
+/// <summary>Nombres de objetos/movimientos/especies (inglés) según el juego del save.</summary>
 public static class NameLists
 {
-    private static string[]? _items;
-    private static string[]? _moves;
-    private static string[]? _abilities;
+    private static string[] _items = [];
+    private static string[] _moves = [];
+    private static string[] _abilities = [];
 
-    public static string Item(int id) => Get(ref _items, id, "itemlist", "Item");
-    public static string Move(int id) => Get(ref _moves, id, "movelist", "Move");
-    public static string Ability(int id) => Get(ref _abilities, id, "abilitylist", "Ability");
+    public static IReadOnlyList<ComboItem> ItemOptions { get; private set; } = [];
+    public static IReadOnlyList<ComboItem> MoveOptions { get; private set; } = [];
+    public static IReadOnlyList<ComboItem> AbilityList { get; private set; } = [];
+
+    /// <summary>Carga nombres y opciones válidas para el juego del save abierto.</summary>
+    public static void Load(SaveFile sav)
+    {
+        var strings = GameInfo.GetStrings("en");
+        var filtered = new FilteredGameDataSource(sav, new GameDataSource(strings));
+        // Los IDs de objetos cambian según la generación.
+        _items = strings.GetItemStrings(sav.Context, sav.Version).ToArray();
+        _moves = strings.movelist;
+        _abilities = strings.abilitylist;
+        ItemOptions = filtered.Items.ToList();
+        MoveOptions = filtered.Moves.ToList();
+        AbilityList = filtered.Abilities.ToList();
+    }
+
+    public static string Item(int id) => Get(_items, id);
+    public static string Move(int id) => Get(_moves, id);
+    public static string Ability(int id) => Get(_abilities, id);
 
     public static readonly string[] Natures =
     [
@@ -29,31 +46,6 @@ public static class NameLists
         catch { return $"#{id}"; }
     }
 
-    private static string Get(ref string[]? cache, int id, params string[] members)
-    {
-        cache ??= Load(members);
-        return id >= 0 && id < cache.Length && cache[id].Length > 0 ? cache[id] : $"#{id}";
-    }
-
-    private static string[] Load(string[] members)
-    {
-        try
-        {
-            var m = typeof(GameInfo).GetMethod("GetStrings", new Type[] { typeof(string) });
-            var strings = m?.Invoke(null, new object[] { "en" });
-            if (strings is null) return Array.Empty<string>();
-            var t = strings.GetType();
-            foreach (var name in members)
-            {
-                object? v = t.GetField(name)?.GetValue(strings) ?? t.GetProperty(name)?.GetValue(strings);
-                if (v is IEnumerable e)
-                    return e.Cast<object?>().Select(x => x?.ToString() ?? "").ToArray();
-            }
-        }
-        catch
-        {
-            // sin nombres: se mostrará #id
-        }
-        return Array.Empty<string>();
-    }
+    private static string Get(string[] names, int id)
+        => id >= 0 && id < names.Length && names[id].Length > 0 ? names[id] : $"#{id}";
 }
